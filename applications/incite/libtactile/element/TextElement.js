@@ -43,7 +43,7 @@ class TextElement extends TactileElement {
     }
 
     measure() {
-        const superSize = super.measure(); // The size of the child elements
+        const contentSize = super.measure(); // The size of the child elements
 
         // The textSize is up to the renderer and will be defined and cached once
         // this element has been rendered for the first time.
@@ -52,11 +52,11 @@ class TextElement extends TactileElement {
                 : {width:0,height:0}
 
         return {
-            width: superSize.width > textSize.width
-                    ? superSize.width
+            width: contentSize.width > textSize.width
+                    ? contentSize.width
                     : textSize.width,
-            height: superSize.height > textSize.height
-                    ? superSize.height
+            height: contentSize.height > textSize.height
+                    ? contentSize.height
                     : textSize.height
         }
 

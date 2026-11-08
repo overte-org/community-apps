@@ -265,10 +265,14 @@ class Graph {
     /**
      * Delete a node from this graph by its id
      *
-     * @param {number}
+     * @param {number} nodeId
+     * @throws {Error} No node with the given ID exists
      */
     deleteNode(nodeId) {
         const node = this.#nodes[nodeId];
+        if (!node) {
+            throw new Error(`Unable to delete node ${nodeId} from graph ${this.id} as a node with that id is not currently part of this graph.`);
+        }
         this.#nodes.delete(node);
         this.#nodesById.delete(nodeId);
         this.#nonPureNodesOrdering = this.#nonPureNodesOrdering.filter(e => e !== nodeId);
@@ -285,7 +289,9 @@ class Graph {
      * The new index is the one after the nodeId was removed
      *
      * @param {Number} orderPosition - the wanted position
-     * @param {Number} nodeId - the id of the node to be changed
+     * @param {Number} nodeId - the id of the non-pure node to be changed
+     * @throws {Error} Node does not exist
+     * @throws {Error} Node exists but is pure
      */
     setNonPureNodeOrder(orderPosition, nodeId) {
         const node = this.#nodesById.get(nodeId);

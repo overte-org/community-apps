@@ -7,7 +7,6 @@
 const Logger = require("./Logger.js");
 const incite = require("./libincite/incite.js");
 const tactile = require("./libtactile/tactile.js");
-const ContextMenu = require("contextMenu");
 
 /**
  * A Rez'd instance of an Incite Graph.
