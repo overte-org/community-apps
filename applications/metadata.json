@@ -563,7 +563,7 @@
          "appAgeMaturity": "EVERYONE",
          "appCategory": "UTILITY",
          "appHomeUrl": "https://thingvellir.net"
-      }
+      },
       {
          "appActive":false,
          "appBaseDirectory":"incite",
@@ -577,6 +577,6 @@
          "appAgeMaturity":"EVERYONE",
          "appCategory":"UTILITY",
          "appHomeUrl":"https://more.overte.org"
-      },
+      }
    ]
 }
