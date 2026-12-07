@@ -77,6 +77,8 @@ class TactileRenderer extends BaseRenderer {
         Entities.hoverLeaveEntity.connect(this.onHoverLeaveEntity.bind(this));
         Entities.mouseReleaseOnEntity.connect(this.onMouseReleaseOnEntity.bind(this));
         Entities.scrollOnEntity.connect(this.onScrollOnEntity.bind(this));
+        Entities.mouseMoveOnEntity.connect(this.onMouseMoveOnEntity.bind(this));
+        Entities.hoverOverEntity.connect(this.onHoverOverEntity.bind(this));
     }
 
     getElementFromEntityId(entityId) {
@@ -123,6 +125,18 @@ class TactileRenderer extends BaseRenderer {
         const element = this.getElementFromEntityId(entityId);
         if (!(element instanceof TactileElements.TactileElement)) return;
         element.elementScroll.emit(element.documentId, element.id);
+    }
+    
+    onMouseMoveOnEntity(entityId, pointerEvent) {
+        const element = this.getElementFromEntityId(entityId);
+        if (!(element instanceof TactileElements.TactileElement)) return;
+        element.elementMouseMove.emit(element.documentId, element.id);
+    }
+    
+    onHoverOverEntity(entityId, pointerEvent) {
+        const element - this.getElementFromEntityId(entityId);
+        if (!(element instanceof TactileElements.TactileElement)) return;
+        element.elementHoverOver.emit(element.documentId, element.id);
     }
 
     get rootEntityId() {

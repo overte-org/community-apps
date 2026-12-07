@@ -676,10 +676,16 @@ class TactileElement {
      * Triggered when the mouse cursor or controller laser scrolls over this element.
      */
     elementScroll = new Signal("ElementScroll");
-
-//     hoverOverEntity
-//
-//     mouseMoveOnEntity
+    
+    /**
+     * Triggered when the mouse cursor or controller laser moves whilst on this element.
+     */
+    elementMouseMove = new Signal("ElementMouseMove");
+    
+    /**
+     * Triggered when the mouse cursor or controller laser moves whilst hovering over this element.
+     */
+    elementHoverOver = new Signal("ElementHoverOver");
 
 
 
