@@ -6,6 +6,7 @@
 
 const Logger = require("../Logger.js");
 const TactileElements = require("../element/index.js");
+const Pointer = require("../element/data/Pointer.js");
 const BaseRenderer = require("./BaseRenderer.js");
 const documentManager = require("../TactileStore.js").documentManager;
 const RenderTask = require("./RenderTask.js");
@@ -93,24 +94,43 @@ class TactileRenderer extends BaseRenderer {
         const document = documentManager.getDocument(documentId);
         return document.getElement(elementId);
     }
+    
+    pointerEventToPointer(pointerEvent) {
+        const POINTER_TYPES = ["mouse", "leftHandController", "rightHandController"];
+        
+        const localPointerPos = this.translateWorldCoordToDocumentCoord(pointerEvent.pos3D);
+        
+        Logger.debug(`pos3D: ${JSON.stringify(pointerEvent.pos3D)}, pointerPos: ${JSON.stringify(localPointerPos)}`);
+        
+        return {
+            type: POINTER_TYPES[pointerEvent.id],
+            pointerId: pointerEvent.id,
+            pos2D: localPointerPos,
+            pos3D: undefined, // TODO: Should be localPointerPos w/ depth
+            buttons: (pointerEvent.isPrimaryHeld ? 0b001 : 0) &
+                     (pointerEvent.isSecondaryHeld ? 0b010 : 0) &
+                     (pointerEvent.isTertiaryHeld ? 0b100 : 0),
+            modifierKeys: pointerEvent.keyboardModifiers,
+        }
+    }
 
     onMousePressOnEntity(entityId, pointerEvent) {
         if (!pointerEvent.isPrimaryButton) return;
         const element = this.getElementFromEntityId(entityId);
         if (!(element instanceof TactileElements.TactileElement)) return;
-        element.elementPressed.emit(element.documentId, element.id);
+        element.elementPressed.emit(element.documentId, element.id, this.pointerEventToPointer(pointerEvent));
     }
 
     onHoverEnterEntity(entityId, pointerEvent) {
         const element = this.getElementFromEntityId(entityId);
         if (!(element instanceof TactileElements.TactileElement)) return;
-        element.elementHoverStarted.emit(element.documentId, element.id);
+        element.elementHoverStarted.emit(element.documentId, element.id, this.pointerEventToPointer(pointerEvent));
     }
 
-    onHoverLeaveEntity(entityId, pointEvent) {
+    onHoverLeaveEntity(entityId, pointerEvent) {
         const element = this.getElementFromEntityId(entityId);
         if (!(element instanceof TactileElements.TactileElement)) return;
-        element.elementHoverStopped.emit(element.documentId, element.id);
+        element.elementHoverStopped.emit(element.documentId, element.id, this.pointerEventToPointer(pointerEvent));
     }
 
     onMouseReleaseOnEntity(entityId, pointerEvent) {
@@ -118,25 +138,29 @@ class TactileRenderer extends BaseRenderer {
 
         const element = this.getElementFromEntityId(entityId);
         if (!(element instanceof TactileElements.TactileElement)) return;
-        element.elementReleased.emit(element.documentId, element.id);
+        element.elementReleased.emit(element.documentId, element.id, this.pointerEventToPointer(pointerEvent));
     }
 
-    onScrollOnEntity(entityId, pointEvent) {
+    onScrollOnEntity(entityId, pointerEvent) {
         const element = this.getElementFromEntityId(entityId);
         if (!(element instanceof TactileElements.TactileElement)) return;
-        element.elementScroll.emit(element.documentId, element.id);
+        element.elementScroll.emit(element.documentId, element.id, this.pointerEventToPointer(pointerEvent));
     }
     
     onMouseMoveOnEntity(entityId, pointerEvent) {
         const element = this.getElementFromEntityId(entityId);
         if (!(element instanceof TactileElements.TactileElement)) return;
-        element.elementMouseMove.emit(element.documentId, element.id);
+        const pointer = this.pointerEventToPointer(pointerEvent);
+        element.elementMouseMove.emit(element.documentId, element.id, pointer);
+        element.document.documentMouseMove.emit(element.documentId, pointer);
     }
     
     onHoverOverEntity(entityId, pointerEvent) {
-        const element - this.getElementFromEntityId(entityId);
+        const element = this.getElementFromEntityId(entityId);
         if (!(element instanceof TactileElements.TactileElement)) return;
-        element.elementHoverOver.emit(element.documentId, element.id);
+        const pointer = this.pointerEventToPointer(pointerEvent);
+        element.elementHoverOver.emit(element.documentId, element.id, this.pointerEventToPointer(pointerEvent));
+        element.document.documentHoverOver.emit(element.documentId, pointer);
     }
 
     get rootEntityId() {
@@ -561,6 +585,8 @@ class TactileRenderer extends BaseRenderer {
             Logger.warn("Asked to destroy element entity, but element has not been rendered; no such entity known to exist.", element.id, this.entityMap.get(element.id));
         }
     }
+    
+    // Helpers
 
     /**
      * Convert 2D coordinates to 3D coordinates for rendering to world
@@ -589,6 +615,29 @@ class TactileRenderer extends BaseRenderer {
         Logger.debug(`TwoToThreeD .. x=${x}, y=${y}, offsetZ=${offsetZ}, width=${width}, height=${height}, isRoot=${isRoot}, origin={x:${origin.x},y:${origin.y},z:${origin.z}}, offsetFromOrigin={x:${offsetFromOrigin.x},y:${offsetFromOrigin.y},z:${offsetFromOrigin.z}}`);
 
         return Vec3.sum(origin, offsetFromOrigin);
+    }
+    
+    /**
+     * Converts 3D world coordinates into 2D plane coordinates
+     * 
+     * @param {Vec3} worldCoord - The 3D world coordinates of a point across the surface of the entity
+     */
+    translateWorldCoordToDocumentCoord(worldCoord) {
+        const entityProperties = Entities.getEntityProperties(this.rootEntityId, ["position", "dimensions", "rotation"])
+        const position = entityProperties.position;
+        const dimensions = entityProperties.dimensions;
+        const rotation = entityProperties.rotation;
+        
+        let localPoint = Vec3.subtract(worldCoord, position);
+
+        const inverseRotation = { x: -rotation.x, y: -rotation.y, z: -rotation.z, w: rotation.w }
+
+        const localPosition = Vec3.multiplyQbyV(inverseRotation, localPoint);
+
+        const localX = localPosition.x + dimensions.x/2;
+        const localY = -localPosition.y + dimensions.y/2;
+
+        return { x: localX, y: localY };
     }
 }
 
