@@ -263,8 +263,8 @@ class GraphRez {
         const pointA = { x: portElementA.cache.absoluteX+(portElementA.cache.width/2),
             y: portElementA.cache.absoluteY+(portElementA.cache.height/2),
             z: 0 }
-        const pointB = { x: portElementB.cache.absoluteX+(portElementA.cache.width/2),
-            y: portElementB.cache.absoluteY+(portElementA.cache.height/2),
+        const pointB = { x: portElementB.cache.absoluteX+(portElementB.cache.width/2),
+            y: portElementB.cache.absoluteY+(portElementB.cache.height/2),
             z: 0 }
         const connectionElement = new tactile.element.LineElement({
             preferredWidth: Infinity, preferredHeight: Infinity,
