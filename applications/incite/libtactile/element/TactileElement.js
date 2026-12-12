@@ -654,32 +654,52 @@ class TactileElement {
 
     /**
      * Triggered when a mouse button is clicked while the mouse cursor is on this element, or a controller trigger is fully pressed while its laser is on this element.
+     *
+     * @type Signal<(documentId: number, elementId: number, pointer: Pointer) => void>
      */
     elementPressed = new Signal("ElementPressed");
 
     /**
      * Triggered when the mouse cursor or controller laser starts hovering on this element.
+     *
+     * @type Signal<(documentId: number, elementId: number, pointer: Pointer) => void>
      */
     elementHoverStarted = new Signal("ElementHoverStarted");
 
     /**
      * Triggered when the mouse cursor or controller laser stops hovering over this element.
+     *
+     * @type Signal<(documentId: number, elementId: number, pointer: Pointer) => void>
      */
     elementHoverStopped = new Signal("ElementHoverStopped");
 
     /**
      * Triggered when a mouse button is released after clicking on this element or the controller trigger is partly or fully released after pressing on this element, even if the mouse pointer or controller laser has moved off the element.
+     *
+     * @type Signal<(documentId: number, elementId: number, pointer: Pointer) => void>
      */
     elementReleased = new Signal("ElementReleased");
 
     /**
      * Triggered when the mouse cursor or controller laser scrolls over this element.
+     *
+     * @type Signal<(documentId: number, elementId: number, pointer: Pointer) => void>
      */
     elementScroll = new Signal("ElementScroll");
-
-//     hoverOverEntity
-//
-//     mouseMoveOnEntity
+    
+    /**
+     * Triggered when the mouse cursor or controller laser moves whilst on this element.
+     *
+     * @type Signal<(documentId: number, elementId: number, pointer: Pointer) => void>
+     */
+    elementMouseMove = new Signal("ElementMouseMove");
+    
+    /**
+     * Triggered when the mouse cursor or controller laser moves whilst hovering over this element.
+     *
+     * @type Signal<(documentId: number, elementId: number, pointer: Pointer) => void>
+     */
+    elementHoverOver = new Signal("ElementHoverOver");
 
 
 

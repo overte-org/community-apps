@@ -218,7 +218,7 @@ class GraphRez {
                 offsetZ: -0.01,
             });
             outputPorts.addElement(outputElement);
-            outputElement.elementPressed.connect((documentId, elementId) => {
+            outputElement.elementPressed.connect((documentId, elementId, pointer) => {
                 Logger.debug(`Element ${elementId} has been clicked! Output.`);
                 // check we are not already in connection mode (if this is the same output we were already trying to connect just cancel connection mode)
                 if (this.interactionMode == 'ConnectingPorts') return;
@@ -231,7 +231,8 @@ class GraphRez {
                         nodeId: this.#elementNodeMap.get(nodeElement.id),
                         portId: port.id,
                         types: port.types,
-                    }
+                    },
+                    pointerPos: pointer.pos2D,
                 });
 
                 // Update port visually
@@ -262,8 +263,8 @@ class GraphRez {
         const pointA = { x: portElementA.cache.absoluteX+(portElementA.cache.width/2),
             y: portElementA.cache.absoluteY+(portElementA.cache.height/2),
             z: 0 }
-        const pointB = { x: portElementB.cache.absoluteX+(portElementA.cache.width/2),
-            y: portElementB.cache.absoluteY+(portElementA.cache.height/2),
+        const pointB = { x: portElementB.cache.absoluteX+(portElementB.cache.width/2),
+            y: portElementB.cache.absoluteY+(portElementB.cache.height/2),
             z: 0 }
         const connectionElement = new tactile.element.LineElement({
             preferredWidth: Infinity, preferredHeight: Infinity,
@@ -295,6 +296,10 @@ class GraphRez {
         switch(this.interactionMode) {
             case "ConnectingPorts":
                 Logger.debug("startInteractionMode ConnectingPorts");
+
+                // Stop updating polyline on mouse move
+                this.#document.documentMouseMove.disconnect(this.modeData.documentMouseMoveCallback);
+
                 // Cleanup polyline
                 if (this.modeData.elementId) {
                     const document = tactile.tactileStore.documentManager.getDocument(this.modeData.outputPort.documentId)
@@ -321,26 +326,36 @@ class GraphRez {
             case "ConnectingPorts":
                 // TODO Verify we have the data we would expect
 
-                const document = tactile.tactileStore.documentManager.getDocument(this.modeData.outputPort.documentId)
-                const element = document.getElement(this.modeData.outputPort.elementId);
+                const element = this.#document.getElement(this.modeData.outputPort.elementId);
 
                 // Create Polyline
                 const pointA = { x: element.cache.absoluteX+(element.cache.width/2), y: element.cache.absoluteY+(element.cache.height/2), z: 0 };
+                const pointB = { x: this.modeData.pointerPos.x, y: this.modeData.pointerPos.y, z: 0 };
                 const line = new tactile.element.LineElement({
                     preferredWidth: Infinity, preferredHeight: Infinity,
                     linePoints: [
                         pointA,
-                        pointA, // We'll just set the other end of the line to the same spot for now, and then overwrite the end later with the cursor position. TODO
+                        pointB,
                     ],
                     glow: true,
                     faceCamera: true,
                     offsetZ: 0.12,
                 });
-                document.addElement(line);
+                this.#document.addElement(line);
 
                 this.modeData.elementId = line.id;
 
                 // Setup loops to keep one end of polyline touching avatar's pointer location on graph
+                // Subscribe to documentMouseMove signal
+                this.modeData.documentMouseMoveCallback = (documentId, pointer) => {
+                    // If pointer is within the area of the graph plane TODO
+
+                    // Move last point of line to the pointer position
+                    const linePointsCopy = line.linePoints;
+                    linePointsCopy[1] = { x: pointer.pos2D.x, y: pointer.pos2D.y, z: 0 };
+                    line.linePoints = linePointsCopy;
+                };
+                this.#document.documentMouseMove.connect(this.modeData.documentMouseMoveCallback);
 
                 break;
             default:

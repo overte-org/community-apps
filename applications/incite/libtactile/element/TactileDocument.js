@@ -252,6 +252,20 @@ class TactileDocument extends TactileElement {
      * @type Signal<(documentId: number) => void>
      */
     documentDeletedEvent = new Signal("DocumentDeletedEvent"); // TODO
+    
+    /**
+     * Triggered when the cursor moves whilst on this document, or any element within this document.
+     * 
+     * @type Signal<(documentId: number, pointer: Pointer) => void>
+     */
+     documentMouseMove = new Signal("DocumentMouseMove");
+     
+     /**
+      * Triggered when the cursor moves whilst hovering over this document, or any element within this document.
+      * 
+      * @type Signal<(documentId: number, pointer: Pointer) => void>
+      */
+     documentHoverOver = new Signal("DocumentHoverOver");
 }
 
 module.exports = TactileDocument;
